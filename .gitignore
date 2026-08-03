@@ -4,3 +4,7 @@ vectorstore/
 __pycache__/
 data/
 *.pdf
+
+# Cache & temp files
+.pytest_cache/
+*.log
