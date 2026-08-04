@@ -115,24 +115,38 @@ If accurate and well-structured, return it as is. Otherwise, make minor polishes
     chain = prompt | router_llm
     return chain.invoke({"query": user_query, "draft": draft_answer}).content
 
-# --- ORCHESTRATOR PIPELINE (Orchestrator-Worker Pattern) ---
-def run_agentic_pipeline(user_query: str, db):
-    # Step 1: Route Intent
+# =========================================================
+# 4. ORCHESTRATOR PIPELINE WITH UI STATUS
+# =========================================================
+def run_agentic_pipeline(user_query: str, db, status_container):
+    # Step 1: Router Agent Process
+    status_container.write("1. 🧠 **Router Agent:** Analyzing user prompt intent using Llama-3.1-8b...")
     route_info = router_agent(user_query)
     
+    is_karate = route_info.get("is_karate_query", False)
+    category = route_info.get("category", "kumite")
+    
     # Non-Karate Question Handling
-    if not route_info.get("is_karate_query", False):
+    if not is_karate:
+        status_container.write("2. 🛑 **Router Agent:** Detected Out-of-Scope query.")
+        status_container.write("3. 🛡️ **Router Agent:** Triggered Guardrail response directly.")
         return "I am specialized in WKF Karate Rules and Regulations. Please ask a question related to Kumite, Kata, or refereeing rules!"
     
     # Greetings Handling
-    if route_info.get("category") == "greeting":
+    if category == "greeting":
+        status_container.write("2. 👋 **Router Agent:** Greeting detected.")
         return "OSS! Hello! I am your WKF Karate Rules AI Assistant. How can I help you with Karate rules or scoring today?"
         
-    # Step 2: RAG Answer Generation
+    # Step 2: RAG Specialist Agent Process
+    status_container.write(f"2. 🔄 **Router Agent -> RAG Agent:** Transferring control to RAG Specialist Agent ({category.upper()} mode).")
+    status_container.write("3. 📚 **RAG Specialist Agent:** Querying FAISS Vector Database & synthesizing with Llama-3.3-70b...")
     draft = rag_agent(user_query, db)
     
-    # Step 3: Reflection & Self-Critique
+    # Step 3: Reflection Agent Process
+    status_container.write("4. 🔍 **RAG Agent -> Reflection Agent:** Passing draft answer for Quality Control & Self-Critique...")
     final_output = reflection_agent(draft, user_query)
+    
+    status_container.write("5. ✅ **Reflection Agent:** Quality check passed! Delivering final response.")
     return final_output
 
 # =========================================================
@@ -159,11 +173,14 @@ if user_input := st.chat_input("Ask about WKF Karate Rules..."):
 
     # Process through Agentic Pipeline
     if vectorstore is not None:
-        with st.spinner("Agents processing your query..."):
-            response = run_agentic_pipeline(user_input, vectorstore)
+        with st.chat_message("assistant"):
+            # UI Expander for Agent-to-Agent Communication Status
+            with st.status("🤖 Agent-to-Agent Communication Active...", expanded=True) as status_box:
+                response = run_agentic_pipeline(user_input, vectorstore, status_box)
+                status_box.update(label="⚡ Multi-Agent Pipeline Completed!", state="complete", expanded=False)
             
-            # Display Assistant Response
+            # Display Final Assistant Response
+            st.write(response)
             st.session_state.messages.append({"role": "assistant", "content": response})
-            st.chat_message("assistant").write(response)
     else:
         st.error("Vectorstore not loaded properly. Please check your database directory.")
