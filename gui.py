@@ -27,14 +27,13 @@ st.set_page_config(
 if "GROQ_API_KEY" not in os.environ and "GROQ_API_KEY" in st.secrets:
     os.environ["GROQ_API_KEY"] = st.secrets["GROQ_API_KEY"]
 
-# =========================================================
+
 # 2. VECTOR STORE LOADING (RAG Component)
-# =========================================================
 @st.cache_resource
 def load_vectorstore():
     embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
     
-    # ඔයාගේ Folder Path එක: vectorstore/db_faiss
+    # folder path: vectorstore/db_faiss
     db_path = os.path.join("vectorstore", "db_faiss")
     
     if os.path.exists(db_path):
@@ -44,9 +43,9 @@ def load_vectorstore():
         return None
 
 vectorstore = load_vectorstore()
-# =========================================================
+
 # 3. DUAL MODEL SELECTION (Assignment Requirement 4c)
-# =========================================================
+
 # Fast Model - Low Latency Intent Routing & Classification
 router_llm = ChatGroq(
     model="llama-3.1-8b-instant",
@@ -59,11 +58,11 @@ rag_llm = ChatGroq(
     temperature=0.2
 )
 
-# =========================================================
-# 4. AGENTIC AI DESIGN PATTERNS
-# =========================================================
 
-# --- AGENT 1: ROUTER AGENT (Intent Pattern) ---
+# 4. AGENTIC AI DESIGN PATTERNS
+
+
+# AGENT 1: ROUTER AGENT (Intent Pattern)
 def router_agent(user_query: str) -> dict:
     """Classifies whether the query is related to WKF Karate rules or not."""
     prompt = ChatPromptTemplate.from_template(
@@ -81,7 +80,7 @@ Respond ONLY with a valid JSON object."""
     except Exception:
         return {"is_karate_query": True, "category": "kumite"}
 
-# --- AGENT 2: RAG SPECIALIST AGENT (Domain Pattern) ---
+# AGENT 2: RAG SPECIALIST AGENT (Domain Pattern)
 def rag_agent(user_query: str, db) -> str:
     """Retrieves relevant chunks from FAISS DB and generates RAG response."""
     docs = db.similarity_search(user_query, k=4)
@@ -100,7 +99,7 @@ Answer clearly, citing relevant WKF rules or penalty points where applicable:"""
     chain = prompt | rag_llm
     return chain.invoke({"context": context_text, "query": user_query}).content
 
-# --- AGENT 3: REFLECTION AGENT (Self-Critique Pattern) ---
+# AGENT 3: REFLECTION AGENT (Self-Critique Pattern)
 def reflection_agent(draft_answer: str, user_query: str) -> str:
     """Performs Quality Control and polishes the draft output."""
     prompt = ChatPromptTemplate.from_template(
@@ -115,9 +114,9 @@ If accurate and well-structured, return it as is. Otherwise, make minor polishes
     chain = prompt | router_llm
     return chain.invoke({"query": user_query, "draft": draft_answer}).content
 
-# =========================================================
+
 # 4. ORCHESTRATOR PIPELINE WITH UI STATUS
-# =========================================================
+
 def run_agentic_pipeline(user_query: str, db, status_container):
     # Step 1: Router Agent Process
     status_container.write("1. 🧠 **Router Agent:** Analyzing user prompt intent using Llama-3.1-8b...")
@@ -149,9 +148,9 @@ def run_agentic_pipeline(user_query: str, db, status_container):
     status_container.write("5. ✅ **Reflection Agent:** Quality check passed! Delivering final response.")
     return final_output
 
-# =========================================================
+
 # 5. STREAMLIT USER INTERFACE
-# =========================================================
+
 st.title("🥋 WKF Karate Rules & Refereeing Agentic AI")
 st.caption("Grounded Knowledge Base | Multi-Agent Architecture | Groq LLMs")
 
