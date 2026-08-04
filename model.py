@@ -16,7 +16,7 @@ def load_vector_db():
     )
     return db
 
-def query_pdf_data(query_text, top_k=3):
+def query_pdf_data(query_text, top_k=5):
     db = load_vector_db()
     docs = db.similarity_search(query_text, k=top_k)
     
