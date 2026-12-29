@@ -65,23 +65,28 @@ An intelligent multi-agent system designed to answer queries regarding **WKF (Wo
    ```bash
    git clone [https://github.com/Saubhagya0429/AgenticAIKarateProject.git](https://github.com/Saubhagya0429/AgenticAIKarateProject.git)
    cd AgenticAIKarateProject
-Activate Virtual Environment:
+   ```
 
-PowerShell
-.\venv\Scripts\activate
-Install requirements:
+2. **Activate Virtual Environment (Windows PowerShell):**
+   ```powershell
+   .\venv\Scripts\activate
+   ```
 
-Bash
-pip install -r requirements.txt
-Set up environment variables:
-Create a .env file in the root directory and add your Groq API key:
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Code snippet
-GROQ_API_KEY=your_groq_api_key_here
-Run App:
+4. **Set up environment variables:**
+   Create a `.env` file in the root directory and add your Groq API key:
+   ```env
+   GROQ_API_KEY=your_groq_api_key_here
+   ```
 
-Bash
-streamlit run gui.py
+5. **Run the application:**
+   ```bash
+   streamlit run gui.py
+   ```
 
 ⚠️ Known Limitations
 - Knowledge base relies on static WKF PDF documentation (requires re-running python ingest.py when adding new rulebooks).
