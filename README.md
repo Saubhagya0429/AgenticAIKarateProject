@@ -65,3 +65,33 @@ An intelligent multi-agent system designed to answer queries regarding **WKF (Wo
    ```bash
    git clone [https://github.com/Saubhagya0429/AgenticAIKarateProject.git](https://github.com/Saubhagya0429/AgenticAIKarateProject.git)
    cd AgenticAIKarateProject
+Activate Virtual Environment:
+
+PowerShell
+.\venv\Scripts\activate
+Install requirements:
+
+Bash
+pip install -r requirements.txt
+Set up environment variables:
+Create a .env file in the root directory and add your Groq API key:
+
+Code snippet
+GROQ_API_KEY=your_groq_api_key_here
+Run App:
+
+Bash
+streamlit run gui.py
+⚠️ Known Limitations
+Knowledge base relies on static WKF PDF documentation (requires re-running python ingest.py when adding new rulebooks).
+
+Video/Image analysis of Karate techniques is not currently supported.
+
+🔄 Recent Updates (Dec 2026)
+Migrated multi-agent pipeline to openai/gpt-oss-20b and openai/gpt-oss-120b on Groq after upstream model deprecation.
+
+Added WKF Kumite Competition Rules 2026 to the FAISS vector database (657 pages, 1,336 chunks).
+
+Strengthened Strict Grounding & Reflection Guardrails to eliminate hallucinations.
+
+Enhanced Streamlit UI with a portfolio sidebar, quick-start buttons, and expandable source citations.
