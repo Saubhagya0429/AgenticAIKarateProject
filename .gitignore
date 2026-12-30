@@ -1,6 +1,5 @@
 ﻿venv/
 .env
-vectorstore/
 __pycache__/
 data/
 *.pdf
